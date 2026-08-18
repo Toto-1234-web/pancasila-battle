@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PANCASILA BATTLE ARENA - Kelas 9 SMP</title>
+    <style>
+        :root {
+            --primary-red: #D63031;
+            --secondary-red: #FF7675;
+            --white: #FFFFFF;
+            --dark-bg: #0F172A;
+            --card-bg: #1E293B;
+            --accent-yellow: #F1C40F;
+            --accent-blue: #0984E3;
+            --accent-green: #00B894;
+            --text-light: #F8FAFC;
+            --text-muted: #94A3B8;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Container Application */
+        #app {
+            width: 100%;
+            max-width: 1200px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            min-height: 100vh;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* UI Utilities */
+        .btn {
+            background: linear-gradient(135deg, var(--primary-red), #B71515);
+            color: var(--white);
+            border: 2px solid #FF7675;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(214, 48, 49, 0.4);
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(214, 48, 49, 0.6);
+            background: linear-gradient(135deg, #FF7675, var(--primary-red));
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, var(--accent-blue), #0766AD);
+            border-color: #74B9FF;
+            box-shadow: 0 4px 15px rgba(9, 132, 227, 0.4);
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, var(--accent-green), #00896F);
+            border-color: #55E6C1;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.4);
+        }
+
+        .btn-yellow {
+            background: linear-gradient(135deg, var(--accent-yellow), #D4AC0D);
+            color: #000;
+            border-color: #F9E79F;
+            box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4);
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Audio Controls Header */
+        .audio-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 100;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+
+        /* 1. HOME SCREEN */
+        .home-hero {
+            text-align: center;
+            margin: auto 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .home-title {
+            font-size: 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #FF7675, #FFF, #F1C40F);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .home-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        .home-nav {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 350px;
+            gap: 10px;
+        }
+
+        /* 2. SETUP SCREEN */
+        .setup-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: auto 0;
+        }
+
+        .avatar-picker {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .avatar-opt {
+            font-size: 2rem;
+            padding: 10px;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .avatar-opt.selected {
+            border-color: var(--accent-yellow);
+            background: rgba(241, 196, 15, 0.2);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.3);
+            color: white;
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+
+        /* 3. BATTLE ARENA SCREEN */
+        .battle-header {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .player-status-card {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 12px;
+            padding: 12px;
+            border: 2px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .p1-card { border-color: #0984E3; }
+        .p2-card { border-color: #D63031; }
+
+        .player-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .hp-bar-outer {
+            width: 100%;
+            height: 16px;
+            background: #334155;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .hp-bar-inner {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            transition: width 0.3s ease;
+        }
+
+        .status-badges {
+            display: flex;
+            gap: 10px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .round-indicator {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent-yellow);
+        }
+
+        .timer-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 3px solid var(--accent-yellow);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 10px auto;
+            box-shadow: 0 0 15px rgba(241, 196, 15, 0.3);
+        }
+
+        .powerup-bar {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .btn-powerup {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            background: #475569;
+            color: white;
+        }
+
+        .btn-powerup:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Split Screen Questions Area */
+        .battle-arena-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            flex-grow: 1;
+        }
+
+        .player-zone {
+            display: flex;
+            flex-direction: column;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            min-height: 60px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .option-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .feedback-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            z-index: 10;
+            border-radius: 16px;
+        }
+
+        .feedback-overlay.active {
+            display: flex;
+        }
+
+        /* 4. MODAL / PAGES */
+        .modal-body {
+            max-height: 70vh;
+            overflow-y: auto;
+            text-align: left;
+            padding-right: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 10px;
+            text-align: left;
+        }
+
+        th { background: rgba(255,255,255,0.05); }
+
+        /* Responsive UI */
+        @media (max-width: 768px) {
+            .setup-container, .battle-arena-split {
+                grid-template-columns: 1fr;
+            }
+            .home-title { font-size: 2rem; }
+            .question-text { font-size: 0.95rem; }
+            .option-btn { padding: 10px; font-size: 0.85rem; }
+        }
+
+        @media (min-width: 1200px) {
+            body { font-size: 18px; }
+            .question-text { font-size: 1.25rem; }
+            .option-btn { font-size: 1.1rem; padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <button class="audio-toggle" id="audioBtn" onclick="toggleAudio()">🔊 Sound ON</button>
+
+    <!-- 1. HALAMAN UTAMA -->
+    <div id="screen-home" class="screen active">
+        <div class="home-hero">
+            <div style="font-size: 4rem;">🇮🇩⚔️</div>
+            <h1 class="home-title">PANCASILA BATTLE ARENA</h1>
+            <p class="home-subtitle">Battle of Knowledge – Pendidikan Pancasila Kelas 9 SMP<br>Bab 1: Hubungan Pancasila dengan UUD NRI 1945, Bhinneka Tunggal Ika, & NKRI</p>
+            <div class="home-nav">
+                <button class="btn btn-yellow" onclick="goToSetup('local')">⚔️ BATTLE (1 PERANGKAT)</button>
+                <button class="btn btn-blue" onclick="goToSetup('room')">🌐 BATTLE ONLINE (ROOM CODE)</button>
+                <button class="btn" onclick="showScreen('screen-materi')">📖 RANGKUMAN MATERI</button>
+                <button class="btn" onclick="showScreen('screen-guru')">👨‍🏫 MODE GURU & ANALISIS</button>
+                <button class="btn" onclick="showScreen('screen-petunjuk')">ℹ️ CARA BERMAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. SETUP PEMAIN & ROOM -->
+    <div id="screen-setup" class="screen">
+        <h2 style="text-align: center; margin-bottom: 20px;">PERSIAPAN BATTLE</h2>
+        
+        <div id="room-code-section" style="display:none; text-align:center;" class="card">
+            <h3>KODE ROOM BATTLE</h3>
+            <div id="room-code-display" style="font-size: 2rem; font-weight: bold; color: var(--accent-yellow); margin: 10px 0;">PKN9-7284</div>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">Bagikan kode ini ke Player 2 untuk bergabung pada perangkat berbeda.</p>
+        </div>
+
+        <div class="setup-container">
+            <div class="card">
+                <h3>PLAYER 1 (Sisi Kiri)</h3>
+                <label>Nama Pemain:</label>
+                <input type="text" id="p1-name-input" value="Garuda Player 1">
+                <label style="margin-top: 10px; display:block;">Pilih Avatar:</label>
+                <div class="avatar-picker" id="p1-avatar-picker">
+                    <span class="avatar-opt selected" onclick="selectAvatar(1, '🦅')">🦅</span>
+                    <span class="avatar-opt" onclick="selectAvatar(1, '🦁')">🦁</span>
+                    <span class="avatar-opt" onclick="selectAvatar(1, '🐅')">🐅</span>
+                    <span class="avatar-opt" onclick="selectAvatar(1, '🛡️')">🛡️</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>PLAYER 2 (Sisi Kanan)</h3>
+                <label>Nama Pemain:</label>
+                <input type="text" id="p2-name-input" value="Nusantara Player 2">
+                <label style="margin-top: 10px; display:block;">Pilih Avatar:</label>
+                <div class="avatar-picker" id="p2-avatar-picker">
+                    <span class="avatar-opt selected" onclick="selectAvatar(2, '🐉')">🐉</span>
+                    <span class="avatar-opt" onclick="selectAvatar(2, '🐺')">🐺</span>
+                    <span class="avatar-opt" onclick="selectAvatar(2, '⚔️')">⚔️</span>
+                    <span class="avatar-opt" onclick="selectAvatar(2, '🔥')">🔥</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: auto;">
+            <button class="btn btn-green" style="width: 100%; max-width: 400px; font-size: 1.3rem;" onclick="startBattle()">MULAI PERTANDINGAN ⚔️</button>
+            <br>
+            <button class="btn" style="margin-top: 10px;" onclick="showScreen('screen-home')">Kembali</button>
+        </div>
+    </div>
+
+    <!-- 3. ARENA BATTLE -->
+    <div id="screen-battle" class="screen">
+        <div class="battle-header">
+            <!-- P1 Status -->
+            <div class="player-status-card p1-card">
+                <div class="player-info">
+                    <span id="p1-display-name" style="font-weight: bold;">P1</span>
+                    <span id="p1-display-score" style="color: var(--accent-yellow); font-weight: bold;">Skor: 0</span>
+                </div>
+                <div class="hp-bar-outer"><div id="p1-hp-bar" class="hp-bar-inner"></div></div>
+                <div class="status-badges">
+                    <span id="p1-shield-badge">🛡️ OFF</span>
+                    <span id="p1-combo-badge">🔥 Combo x0</span>
+                </div>
+                <div class="powerup-bar">
+                    <button id="p1-pu-freeze" class="btn-powerup" onclick="usePowerUp(1, 'freeze')">⏱️ Freeze</button>
+                    <button id="p1-pu-double" class="btn-powerup" onclick="usePowerUp(1, 'double')">⚡ 2x</button>
+                    <button id="p1-pu-second" class="btn-powerup" onclick="usePowerUp(1, 'second')">🔄 2nd</button>
+                </div>
+            </div>
+
+            <!-- Round & Timer Center -->
+            <div style="text-align: center;">
+                <div class="round-indicator" id="round-indicator">ROUND 1<br><span style="font-size: 0.8rem; color: var(--text-light);">UUD NRI 1945</span></div>
+                <div class="timer-box" id="timer-display">15</div>
+            </div>
+
+            <!-- P2 Status -->
+            <div class="player-status-card p2-card">
+                <div class="player-info">
+                    <span id="p2-display-name" style="font-weight: bold;">P2</span>
+                    <span id="p2-display-score" style="color: var(--accent-yellow); font-weight: bold;">Skor: 0</span>
+                </div>
+                <div class="hp-bar-outer"><div id="p2-hp-bar" class="hp-bar-inner"></div></div>
+                <div class="status-badges">
+                    <span id="p2-shield-badge">🛡️ OFF</span>
+                    <span id="p2-combo-badge">🔥 Combo x0</span>
+                </div>
+                <div class="powerup-bar">
+                    <button id="p2-pu-freeze" class="btn-powerup" onclick="usePowerUp(2, 'freeze')">⏱️ Freeze</button>
+                    <button id="p2-pu-double" class="btn-powerup" onclick="usePowerUp(2, 'double')">⚡ 2x</button>
+                    <button id="p2-pu-second" class="btn-powerup" onclick="usePowerUp(2, 'second')">🔄 2nd</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Split Screen Arena -->
+        <div class="battle-arena-split">
+            <!-- P1 Zone -->
+            <div class="player-zone">
+                <div style="font-size: 0.8rem; color: var(--accent-blue); margin-bottom: 5px;" id="p1-question-meta">LVL 1 | EASY</div>
+                <div class="question-text" id="p1-question-text">Loading question...</div>
+                <div class="options-grid" id="p1-options-container"></div>
+            </div>
+
+            <!-- P2 Zone -->
+            <div class="player-zone">
+                <div style="font-size: 0.8rem; color: var(--secondary-red); margin-bottom: 5px;" id="p2-question-meta">LVL 1 | EASY</div>
+                <div class="question-text" id="p2-question-text">Loading question...</div>
+                <div class="options-grid" id="p2-options-container"></div>
+            </div>
+        </div>
+
+        <!-- Feedback Educational Overlay -->
+        <div id="feedback-overlay" class="feedback-overlay">
+            <h1 id="fb-title" style="font-size: 2.5rem; margin-bottom: 10px;">🎉 BENAR!</h1>
+            <p id="fb-player" style="font-size: 1.2rem; color: var(--accent-yellow); margin-bottom: 15px;">Player 1 menyerang Player 2 (-20 HP)</p>
+            <div class="card" style="max-width: 600px; text-align: left; background: rgba(255,255,255,0.1);">
+                <strong>Penjelasan Edukatif:</strong>
+                <p id="fb-explanation" style="margin-top: 8px; line-height: 1.5;">Pancasila berkedudukan sebagai sumber dari segala sumber hukum negara, sehingga seluruh pasal UUD NRI 1945 tidak boleh bertentangan dengannya.</p>
+            </div>
+            <button class="btn btn-green" style="margin-top: 20px; font-size: 1.2rem; padding: 10px 40px;" onclick="nextQuestion()">LANJUT BATTLE ➡️</button>
+        </div>
+    </div>
+
+    <!-- 4. HASIL BATTLE & EVALUASI -->
+    <div id="screen-result" class="screen">
+        <div style="text-align: center; margin: auto 0;">
+            <div style="font-size: 4rem;">🏆</div>
+            <h1 style="font-size: 2.5rem; color: var(--accent-yellow);" id="winner-announcement">SELAMAT PLAYER 1!</h1>
+            <p style="color: var(--text-muted);">Pertandingan yang luar biasa!</p>
+
+            <div class="setup-container" style="margin: 20px 0;">
+                <div class="card p1-card">
+                    <h3 id="res-p1-name">Player 1</h3>
+                    <p style="font-size: 1.8rem; color: var(--accent-yellow); font-weight: bold;" id="res-p1-score">0 Pts</p>
+                    <p id="res-p1-stats">Benar: 0 | Salah: 0<br>Max Combo: 0</p>
+                </div>
+                <div class="card p2-card">
+                    <h3 id="res-p2-name">Player 2</h3>
+                    <p style="font-size: 1.8rem; color: var(--accent-yellow); font-weight: bold;" id="res-p2-score">0 Pts</p>
+                    <p id="res-p2-stats">Benar: 0 | Salah: 0<br>Max Combo: 0</p>
+                </div>
+            </div>
+
+            <!-- Evaluasi Pembelajaran -->
+            <div class="card" style="text-align: left;">
+                <h3>📊 Evaluasi Penguasaan Materi (Pancasila Bab 1)</h3>
+                <div style="margin: 10px 0;">
+                    <p>Skor Penguasaan gabungan: <strong id="eval-score-pct">0%</strong></p>
+                    <p>Kategori: <strong id="eval-category" style="color: var(--accent-green);">Menguasai</strong></p>
+                </div>
+                <div style="font-size: 0.95rem; color: var(--text-muted);">
+                    ✓ Pancasila & UUD NRI 1945: Status Terarah<br>
+                    ✓ Pancasila & Bhinneka Tunggal Ika: Status Terarah<br>
+                    ✓ Pancasila & NKRI: Status Terarah
+                </div>
+            </div>
+
+            <button class="btn btn-green" onclick="showScreen('screen-home')">KEMBALI KE MENU UTAMA</button>
+        </div>
+    </div>
+
+    <!-- 5. MODE GURU & LEADERBOARD -->
+    <div id="screen-guru" class="screen">
+        <h2>👨‍🏫 MODE GURU & DOKUMENTASI HASIL</h2>
+        <p style="color: var(--text-muted); margin-bottom: 15px;">Data hasil pertandingan siswa yang tersimpan secara lokal di browser ini.</p>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>Riwayat Pertandingan Siswa</h3>
+                <button class="btn btn-green" onclick="exportCSV()">📥 Download Data (CSV)</button>
+            </div>
+            <div class="modal-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Waktu</th>
+                            <th>Player 1</th>
+                            <th>Player 2</th>
+                            <th>Pemenang</th>
+                            <th>Rata-rata Skor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="guru-table-body">
+                        <tr><td colspan="5" style="text-align:center;">Belum ada riwayat pertandingan.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <button class="btn" style="margin-top: auto;" onclick="showScreen('screen-home')">Kembali</button>
+    </div>
+
+    <!-- 6. RANGKUMAN MATERI -->
+    <div id="screen-materi" class="screen">
+        <h2>📖 MATERI PENDIDIKAN PANCASILA KELAS 9 - BAB 1</h2>
+        <div class="modal-body" style="margin: 15px 0;">
+            <div class="card">
+                <h3 style="color: var(--accent-yellow);">A. Pancasila dan UUD NRI Tahun 1945</h3>
+                <p>Pancasila berkedudukan sebagai Pokok Kaidah Negara yang Fundamental (Grundnorm) dan sumber dari segala sumber hukum negara. Pembukaan UUD NRI 1945 memuat nilai-nilai dasar Pancasila yang tidak dapat diubah oleh siapa pun. Seluruh batang tubuh/pasal UUD NRI 1945 merupakan penjabaran konkrit dari kelima sila Pancasila.</p>
+            </div>
+            <div class="card">
+                <h3 style="color: var(--accent-yellow);">B. Pancasila dan Bhinneka Tunggal Ika</h3>
+                <p>Bhinneka Tunggal Ika adalah semboyan pemersatu keberagaman suku, agama, ras, dan antargolongan. Pancasila (terutama Sila ke-3) memberikan landasan filosofis agar keberagaman tersebut menjadi kekayaan bangsa melalui persatuan, gotong royong, dan toleransi aktif.</p>
+            </div>
+            <div class="card">
+                <h3 style="color: var(--accent-yellow);">C. Pancasila dan NKRI</h3>
+                <p>Pancasila sebagai pemersatu bangsa menentukan bentuk negara Indonesia adalah Kesatuan (NKRI). Sikap bela negara, cinta tanah air, dan mengutamakan kepentingan nasional di atas kepentingan pribadi/golongan merupakan wujud nyata menjaga keutuhan NKRI.</p>
+            </div>
+        </div>
+        <button class="btn" style="margin-top: auto;" onclick="showScreen('screen-home')">Kembali</button>
+    </div>
+
+    <!-- 7. CARA BERMAIN -->
+    <div id="screen-petunjuk" class="screen">
+        <h2>ℹ️ CARA BERMAIN</h2>
+        <div class="modal-body" style="margin: 15px 0;">
+            <div class="card">
+                <ol style="padding-left: 20px; line-height: 1.8;">
+                    <li>Pilih mode 1 Perangkat (Split-screen) atau 2 Perangkat (Room Code).</li>
+                    <li>Isi nama pemain dan pilih avatar masing-masing.</li>
+                    <li>Setiap pertanyaan memiliki batas waktu (15 detik untuk Easy/Medium, 25 detik untuk HOTS).</li>
+                    <li>Jawaban Benar memberikan <strong>Poin</strong> dan melakukan <strong>Serangan (Attack)</strong> mengurangi HP lawan!</li>
+                    <li>Jawaban benar 3x berturut-turut akan mengaktifkan <strong>Shield 🛡️</strong> pelindung.</li>
+                    <li>Gunakan <strong>Power-Up</strong> secara strategis: Time Freeze, Double Point, atau Second Chance.</li>
+                    <li>Pemenang adalah pemain dengan HP tersisa terbanyak atau Skor tertinggi di akhir Ronde 3.</li>
+                </ol>
+            </div>
+            <blockquote style="text-align: center; font-style: italic; color: var(--accent-yellow); margin-top: 10px;">
+                "Menang itu hebat, tetapi memahami Pancasila jauh lebih hebat!"
+            </blockquote>
+        </div>
+        <button class="btn" style="margin-top: auto;" onclick="showScreen('screen-home')">Kembali</button>
+    </div>
+</div>
+
+<script>
+/* ==========================================================================
+   BANK SOAL PANCASILA KELAS 9 - BAB 1 (60 SOAL KOMPREHENSIF & HOTS)
+   ========================================================================== */
+const QUESTION_BANK = [
+    // --- BAB A: PANCASILA & UUD NRI 1945 (20 Soal) ---
+    { id: 1, materi: "UUD 1945", level: "mudah", question: "Kedudukan Pancasila dalam sistem hukum nasional Indonesia adalah sebagai...", options: ["A. Hukum tertulis tertinggi", "B. Sumber dari segala sumber hukum negara", "C. Aturan tambahan UUD 1945", "D. Pengganti UUD 1945"], answer: 1, explanation: "Pancasila berkedudukan sebagai sumber dari segala sumber hukum negara tertuang dalam UU No. 12 Tahun 2011.", point: 10 },
+    { id: 2, materi: "UUD 1945", level: "mudah", question: "Hubungan intrinsik antara Pembukaan UUD NRI 1945 dengan Pancasila terletak pada alinea ke-...", options: ["A. Pertama", "B. Kedua", "C. Ketiga", "D. Keempat"], answer: 3, explanation: "Rumusan sila-sila Pancasila secara sah dan resmi tercantum pada Pembukaan UUD NRI 1945 Alinea Keempat.", point: 10 },
+    { id: 3, materi: "UUD 1945", level: "sedang", question: "Batang tubuh UUD NRI 1945 memuat pasal-pasal yang pada dasarnya merupakan...", options: ["A. Penjabaran rinci dari nilai-nilai Pancasila", "B. Pokok ajaran agama-agama di Indonesia", "C. Salinan hukum dari negara lain", "D. Ketetapan presiden saja"], answer: 0, explanation: "Pasal-pasal UUD NRI 1945 merupakan instrumen norma hukum yang menjabarkan nilai-nilai dasar Pancasila.", point: 20 },
+    { id: 4, materi: "UUD 1945", level: "HOTS", question: "Sebuah RUU diajukan ke DPR, namun ternyata memuat pasal yang melarang warga beribadah sesuai agamanya. Mengapa RUU ini harus ditolak berdasarkan hubungan Pancasila dan UUD 1945?", options: ["A. Karena bertentangan dengan Pasal 29 UUD 1945 sebagai derivasi Sila 1 Pancasila", "B. Karena DPR tidak berhak membuat aturan ibadah", "C. Karena undang-undang hanya mengatur masalah ekonomi", "D. Karena anggaran ibadah sangat mahal"], answer: 0, explanation: "Sila 1 Pancasila dan Pasal 29 UUD 1945 menjamin kebebasan beragama. Hukum yang bertentangan dengan Pancasila batal demi hukum.", point: 30 },
+    { id: 5, materi: "UUD 1945", level: "mudah", question: "Pokok pikiran pertama Pembukaan UUD NRI 1945 mencerminkan Sila Pancasila ke-...", options: ["A. Sila Pertama", "B. Sila Kedua", "C. Sila Ketiga", "D. Sila Keempat"], answer: 2, explanation: "Pokok pikiran pertama adalah Pokok Pikiran Persatuan, yang merupakan cerminan Sila Ke-3 Pancasila.", point: 10 },
+    { id: 6, materi: "UUD 1945", level: "sedang", question: "UUD NRI 1945 dapat diubah (amandemen), sedangkan Pembukaan UUD 1945 tidak boleh diubah karena...", options: ["A. Muka Pembukaan terlalu panjang", "B. Mengubah Pembukaan berarti membubarkan NKRI yang didirikan atas dasar Pancasila", "C. Pembukaan tidak ditulis oleh PPKI", "D. Anggota DPR tidak paham Pembukaan"], answer: 1, explanation: "Pembukaan memuat Statsfundamentalnorm (Pancasila) dan cita-cita berdirinya NKRI.", point: 20 },
+    { id: 7, materi: "UUD 1945", level: "HOTS", question: "Pemerintah mengeluarkan program bantuan sosial tepat sasaran untuk warga miskin tanpa membedakan latar belakang. Hal ini merupakan wujud keterkaitannya dengan...", options: ["A. Sila 5 Pancasila & Pasal 34 UUD 1945 tentang fakir miskin", "B. Sila 1 Pancasila & Pasal 29 UUD 1945 tentang agama", "C. Sila 3 Pancasila & Pasal 30 UUD 1945 tentang pertahanan", "D. Sila 4 Pancasila & Pasal 22 UUD 1945 tentang Pemilu"], answer: 0, explanation: "Keadilan sosial (Sila 5) diwujudkan secara konstitusional melalui pemeliharaan fakir miskin (Pasal 34 UUD 1945).", point: 30 },
+    { id: 8, materi: "UUD 1945", level: "mudah", question: "Sifat dari UUD NRI Tahun 1945 sebagai hukum dasar tertulis adalah...", options: ["A. Fleksibel tanpa batas", "B. Mengikat pemerintah dan seluruh warga negara", "C. Hanya berlaku saat perang", "D. Bebas dilanggar oleh pejabat"], answer: 1, explanation: "Sebagai norma hukum tertinggi tertulis, UUD 1945 bersifat mengikat seluruh elemen bangsa.", point: 10 },
+    { id: 9, materi: "UUD 1945", level: "sedang", question: "Keterkaitan antara Sila 4 Pancasila dan UUD NRI 1945 ditunjukkan dalam hal...", options: ["A. Kedaulatan berada di tangan rakyat dan dilaksanakan menurut UUD (Pasal 1 ayat 2)", "B. Kewajiban membela negara", "C. Kebebasan memeluk agama", "D. Hak mendapat pendidikan gratis"], answer: 0, explanation: "Prinsip kerakyatan/demokrasi Sila 4 dituangkan dalam Pasal 1 Ayat 2 UUD 1945.", point: 20 },
+    { id: 10, materi: "UUD 1945", level: "HOTS", question: "Jika terjadi pertentangan antara Peraturan Daerah (Perda) dengan Undang-Undang di atasnya, mekanisme penyesuaian hukum dilakukan berdasarkan prinsip Pancasila yaitu...", options: ["A. Perda tetap berlaku khusus di daerah tersebut", "B. Perda harus dibatalkan karena hierarki hukum berdasar sumber Pancasila", "C. Kepala Daerah memisahkan diri dari NKRI", "D. Undang-Undang pusat diganti mengikuti Perda"], answer: 1, explanation: "Sesuai hirarki hukum Pancasila & UUD 1945, aturan yang lebih rendah tidak boleh bertentangan dengan aturan di atasnya.", point: 30 },
+    // Fillers untuk mencapai 20 soal UUD
+    { id: 11, materi: "UUD 1945", level: "mudah", question: "Pasal 28A sampai 28J UUD 1945 merupakan penjabaran dari Pancasila Sila...", options: ["A. Pertama", "B. Kedua", "C. Ketiga", "D. Keempat"], answer: 1, explanation: "Pasal 28A-28J mengatur Hak Asasi Manusia yang merupakan derivasi Sila Kemanusiaan yang adil dan beradab.", point: 10 },
+    { id: 12, materi: "UUD 1945", level: "sedang", question: "Hak warga negara untuk mendapatkan pendidikan (Pasal 31 UUD 1945) mencerminkan tujuan negara dalam Pembukaan alinea 4 yaitu...", options: ["A. Melindungi segenap bangsa", "B. Memajukan kesejahteraan umum", "C. Mencerdaskan kehidupan bangsa", "D. Ikut melaksanakan ketertiban dunia"], answer: 2, explanation: "Pendidikan adalah wujud amanat Pembukaan UUD 1945 'mencerdaskan kehidupan bangsa'.", point: 20 },
+    { id: 13, materi: "UUD 1945", level: "HOTS", question: "Di sebuah desa terjadi sengketa lahan. Warga menyelesaikan melalui musyawarah desa yang diakui hukum. Hal ini selaras dengan...", options: ["A. Sila 4 dan Pasal 18B UUD 1945 tentang kesatuan masyarakat hukum adat", "B. Sila 1 dan Pasal 29 UUD 1945", "C. Sila 3 dan Pasal 36 UUD 1945", "D. Sila 2 dan Pasal 27 UUD 1945"], answer: 0, explanation: "Musyawarah adat mencerminkan Sila 4 yang diakui eksistensinya dalam UUD 1945.", point: 30 },
+    { id: 14, materi: "UUD 1945", level: "mudah", question: "Sistem pemerintahan Indonesia menurut UUD 1945 yang dijiwai Pancasila adalah...", options: ["A. Monarki", "B. Presidensiil", "C. Parlementer", "D. Anarki"], answer: 1, explanation: "Indonesia menganut sistem Presidensiil yang demokratis berlandaskan Pancasila.", point: 10 },
+    { id: 15, materi: "UUD 1945", level: "sedang", question: "Lembaga yang berwenang menguji UU terhadap UUD 1945 agar selaras dengan Pancasila adalah...", options: ["A. Mahkamah Agung", "B. Mahkamah Konstitusi", "C. Komisi Yudisial", "D. DPR"], answer: 1, explanation: "Mahkamah Konstitusi (MK) bertugas menguji undang-undang terhadap UUD NRI 1945.", point: 20 },
+    { id: 16, materi: "UUD 1945", level: "HOTS", question: "Mengapa nilai-nilai Pancasila bersifat objektif dalam UUD 1945?", options: ["A. Karena dapat diubah setiap saat oleh Presiden", "B. Karena Inti sila Pancasila memiliki sifat universal dan berlaku sepanjang masa", "C. Karena berasal dari negara luar", "D. Karena ditulis dalam bahasa asing"], answer: 1, explanation: "Sifat objektif berarti nilai kemanusiaan, persatuan, dan keadilan dalam Pancasila berlaku universal.", point: 30 },
+    { id: 17, materi: "UUD 1945", level: "mudah", question: "Penjelasan UUD NRI 1945 memuat prinsip bahwa Indonesia adalah negara hukum (Rechtsstaat), bukan negara...", options: ["A. Demokrasi", "B. Kekuasaan belaka (Machtsstaat)", "C. Republik", "D. Kesatuan"], answer: 1, explanation: "Negara hukum menjamin keadilan berdasarkan norma, bukan kekuasaan mutlak/kesewenangan.", point: 10 },
+    { id: 18, materi: "UUD 1945", level: "sedang", question: "Nilai Ketuhanan Yang Maha Esa dalam UUD 1945 dijamin dalam pasal...", options: ["A. Pasal 27", "B. Pasal 29", "C. Pasal 30", "D. Pasal 33"], answer: 1, explanation: "Pasal 29 Ayat 1 & 2 menjamin kebebasan beragama dan beribadah.", point: 20 },
+    { id: 19, materi: "UUD 1945", level: "HOTS", question: "Apabila ada usaha untuk mengganti dasar negara Pancasila, maka tindakan tersebut menurut UUD 1945 dikategorikan sebagai...", options: ["A. Pelanggaran lalu lintas", "B. Tindakan makar / pengkhianatan terhadap negara", "C. Kebebasan berpendapat", "D. Hak asasi manusia"], answer: 1, explanation: "Mengganti Pancasila dan UUD 1945 secara ilegal dianggap sebagai ancaman kedaulatan/makar.", point: 30 },
+    { id: 20, materi: "UUD 1945", level: "mudah", question: "Pasal 33 UUD 1945 mengatur sistem perekonomian nasional yang berdasar atas asas...", options: ["A. Kapitalisme", "B. Kekeluargaan", "C. Monopoli", "D. Persaingan bebas"], answer: 1, explanation: "Perekonomian disusun sebagai usaha bersama berdasar asas kekeluargaan (Sila 5).", point: 10 },
+
+    // --- BAB B: PANCASILA & BHINNEKA TUNGGAL IKA (20 Soal) ---
+    { id: 21, materi: "Bhinneka", level: "mudah", question: "Semboyan 'Bhinneka Tunggal Ika' pertama kali ditemukan dalam kitab...", options: ["A. Sutasoma karangan Mpu Tantular", "B. Negarakertagama karangan Mpu Prapanca", "C. Mahabharata", "D. Ramayana"], answer: 0, explanation: "Semboyan berasal dari Kakawin Sutasoma karangan Mpu Tantular pada zaman Majapahit.", point: 10 },
+    { id: 22, materi: "Bhinneka", level: "mudah", question: "Makna mendasar dari Bhinneka Tunggal Ika adalah...", options: ["A. Berbeda-beda tetapi tetap satu jua", "B. Bersatu kita teguh bercerai kita runtuh", "C. Berbeda-beda tetapi tetap terpisah", "D. Sama rata sama rasa"], answer: 0, explanation: "Artinya heterogenitas suku/agama di Indonesia dipersatukan dalam kesatuan bangsa.", point: 10 },
+    { id: 23, materi: "Bhinneka", level: "sedang", question: "Pancasila Sila ke berapa yang menjadi fondasi utama dalam menjaga keutuhan Bhinneka Tunggal Ika?", options: ["A. Sila ke-1", "B. Sila ke-2", "C. Sila ke-3", "D. Sila ke-5"], answer: 2, explanation: "Sila ke-3 'Persatuan Indonesia' menjadi wadah perekat keberagaman.", point: 20 },
+    { id: 24, materi: "Bhinneka", level: "HOTS", question: "Di kelas 9, terdapat siswa baru dari daerah luar pulau dengan logat unik. Beberapa siswa menirukan logat tersebut untuk mengejek. Tindakan terbaik Kamu sebagai Ketua Kelas sesuai Bhinneka Tunggal Ika adalah...", options: ["A. Ikut tertawa agar dianggap akrab", "B. Menegur teman yang mengejek dan mengajak kelas menghargai keberagaman budaya", "C. Meminta siswa baru mengubah cara bicaranya", "D. Melaporkan ke polisi"], answer: 1, explanation: "Mengedukasi dan menegur tindakan intoleransi adalah cerminan toleransi aktif dalam Bhinneka Tunggal Ika.", point: 30 },
+    { id: 25, materi: "Bhinneka", level: "mudah", question: "Sikap saling menghormati peribadatan pemeluk agama lain dinamakan sikap...", options: ["A. Etnosentrisme", "B. Toleransi", "C. Chauvinisme", "D. Individualisme"], answer: 1, explanation: "Toleransi adalah kunci keharmonisan dalam masyarakat majemuk.", point: 10 },
+    { id: 26, materi: "Bhinneka", level: "sedang", question: "Sikap memandang budayanya sendiri jauh lebih unggul dibandingkan budaya daerah lain disebut...", options: ["A. Stereotip", "B. Etnosentrisme", "C. Pluralisme", "D. Patriotisme"], answer: 1, explanation: "Etnosentrisme adalah ancaman internal terhadap persatuan Bhinneka Tunggal Ika.", point: 20 },
+    { id: 27, materi: "Bhinneka", level: "HOTS", question: "Saat kerja kelompok, Andi tetap memberikan waktu bagi Made untuk beribadah Galungan sebelum melanjutkan diskusi. Perilaku Andi mencerminkan sinergi nilai...", options: ["A. Sila 1 dan Sila 3 Pancasila", "B. Sila 2 dan Sila 5 Pancasila", "C. Sila 4 dan Sila 5 Pancasila", "D. Sila 1 dan Sila 4 Pancasila"], answer: 0, explanation: "Menghormati ibadah (Sila 1) menciptakan persatuan dalam kelompok (Sila 3).", point: 30 },
+    { id: 28, materi: "Bhinneka", level: "mudah", question: "Bentuk gotong royong di berbagai daerah seperti 'Pelebon' atau 'Rambu Solo' menunjukkan bahwa keberagaman Indonesia diikat oleh...", options: ["A. Nilai-nilai luhur Pancasila", "B. Keuangan negara", "C. Paksaan pejabat", "D. Perkembangan teknologi"], answer: 0, explanation: "Kearifan lokal daerah dipersatukan oleh nilai kemanusiaan dan persatuan Pancasila.", point: 10 },
+    { id: 29, materi: "Bhinneka", level: "sedang", question: "Dampak negatif dari ketidakmampuan masyarakat dalam mengelola keberagaman adalah...", options: ["A. Integrasi nasional", "B. Konflik horizontal antar suku/agama", "C. Akulturasi budaya", "D. Kemajuan pariwisata"], answer: 1, explanation: "Ego kelompok tanpa toleransi dapat menimbulkan konflik horizontal.", point: 20 },
+    { id: 30, materi: "Bhinneka", level: "HOTS", question: "Sebuah desa mengadakan festival seni antar-etnis. Kegiatan ini berhasil menurunkan ketegangan sosial yang pernah terjadi. Analisis fungsi keberagaman dalam kasus ini adalah...", options: ["A. Keberagaman menghambat pembangunan desa", "B. Keberagaman jika dikelola dengan ruang interaksi budaya menjadi perekat persatuan nasional", "C. Keberagaman harus dihilangkan agar desa tenang", "D. Seni tradisional tidak berguna lagi"], answer: 1, explanation: "Ruang interaksi inklusif mengubah potensi konflik keberagaman menjadi modal sosial persatuan.", point: 30 },
+    // Fillers untuk 20 soal Bhinneka
+    { id: 31, materi: "Bhinneka", level: "mudah", question: "Lambang Negara Indonesia yang mencengkeram pita Bhinneka Tunggal Ika adalah...", options: ["A. Burung Cendrawasih", "B. Garuda Pancasila", "C. Komodo", "D. Harimau Sumatra"], answer: 1, explanation: "Garuda Pancasila mencengkeram pita putih bertuliskan Bhinneka Tunggal Ika.", point: 10 },
+    { id: 32, materi: "Bhinneka", level: "sedang", question: "Konsep 'Primordialisme' berlebihan dapat merusak Bhinneka Tunggal Ika karena...", options: ["A. Mendorong toleransi antarbudaya", "B. Menganggap kedaerahan/kelompoknya yang paling utama secara sempit", "C. Meningkatkan prestasi belajar", "D. Membantu fakir miskin"], answer: 1, explanation: "Primordialisme sempit menutup diri dari pembauran persatuan nasional.", point: 20 },
+    { id: 33, materi: "Bhinneka", level: "HOTS", question: "Di era media sosial, muncul hoaks bermuatan SARA yang memprovokasi antarumat beragama. Wujud bela negara siswa SMP adalah...", options: ["A. Menyebarkan pesan tersebut ke grup kelas", "B. Menyaring informasi, tidak terprovokasi, dan memverifikasi kebenaran berita", "C. Mengumpat di kolom komentar", "D. Mematikan HP selamanya"], answer: 1, explanation: "Saring sebelum sharing adalah literasi digital dalam menjaga Bhinneka Tunggal Ika.", point: 30 },
+    { id: 34, materi: "Bhinneka", level: "mudah", question: "Sikap mengutamakan kepentingan bersama di atas kepentingan pribadi/golongan adalah wujud Sila ke-...", options: ["A. Pertama", "B. Kedua", "C. Ketiga", "D. Keempat"], answer: 2, explanation: "Menempatkan persatuan di atas golongan adalah inti Sila 3.", point: 10 },
+    { id: 35, materi: "Bhinneka", level: "sedang", question: "Mengembangkan rasa bangga berkebudayaan Indonesia merupakan pengamalan Bhinneka Tunggal Ika di lingkungan...", options: ["A. Internasional", "B. Kebudayaan dan Bangsa", "C. Keluarga saja", "D. Luar negeri"], answer: 1, explanation: "Bangga akan budaya lokal mendukung ketahanan budaya nasional.", point: 20 },
+    { id: 36, materi: "Bhinneka", level: "HOTS", question: "Seorang siswa Muslim membantu menjaga kerapian parkir saat perayaan Natal di gereja samping sekolahnya. Tindakan ini merupakan contoh...", options: ["A. Pencampuran ajaran agama", "B. Toleransi sosial antarumat beragama tanpa mengorbankan akidah", "C. Pelanggaran aturan sekolah", "D. Trik mencari pujian"], answer: 1, explanation: "Toleransi dalam ranah sosial muamalah menguatkan persatuan tanpa mengganggu keyakinan.", point: 30 },
+    { id: 37, materi: "Bhinneka", level: "mudah", question: "Penggunaan Bahasa Indonesia sebagai bahasa persatuan merupakan perwujudan ikrar...", options: ["A. Proklamasi", "B. Sumpah Pemuda 1928", "C. UUD 1945", "D. Reformasi"], answer: 1, explanation: "Sumpah Pemuda menjunjung bahasa persatuan, Bahasa Indonesia.", point: 10 },
+    { id: 38, materi: "Bhinneka", level: "sedang", question: "Prinsip 'Stereotip' berbahaya bagi persatuan karena...", options: ["A. Memberikan prasangka generalisasi yang belum tentu benar pada suatu suku/golongan", "B. Menambah pengetahuan tentang tradisi", "C. Mempercepat pembangunan ekonomi", "D. Menghilangkan perbedaan"], answer: 0, explanation: "Prasangka/stereotip negatif memicu prasangka antar kelompok.", point: 20 },
+    { id: 39, materi: "Bhinneka", level: "HOTS", question: "Mengapa gotong royong dijadikan nilai inti dalam mengoperasionalkan Bhinneka Tunggal Ika?", options: ["A. Karena gotong royong tidak membutuhkan biaya", "B. Karena gotong royong melintasi sekat perbedaan suku/agama untuk tujuan bersama", "C. Karena gotong royong diajarkan di luar negeri", "D. Karena gotong royong dipaksa oleh hukum"], answer: 1, explanation: "Gotong royong adalah pembuktian bahwa perbedaan hilang saat bekerja sama demi kemanusiaan.", point: 30 },
+    { id: 40, materi: "Bhinneka", level: "mudah", question: "Organisasi kepemudaan yang inklusif dan tidak membeda-bedakan latar belakang siswa di SMP adalah...", options: ["A. OSIS", "B. Geng motor", "C. Kelompok eksklusif", "D. Komunitas hobi rahasia"], answer: 0, explanation: "OSIS wadah inklusif bagi seluruh siswa tanpa memandang latar belakang.", point: 10 },
+
+    // --- BAB C: PANCASILA & NKRI (20 Soal) ---
+    { id: 41, materi: "NKRI", level: "mudah", question: "Bentuk negara Indonesia sesuai Pasal 1 ayat 1 UUD NRI Tahun 1945 adalah...", options: ["A. Serikat / Federal", "B. Negara Kesatuan berbentuk Republik", "C. Monarki Absolut", "D. Khilafah"], answer: 1, explanation: "Indonesia adalah Negara Kesatuan yang berbentuk Republik.", point: 10 },
+    { id: 42, materi: "NKRI", level: "mudah", question: "Dasar filosofis utama pembentukan Negara Kesatuan Republik Indonesia adalah...", options: ["A. Pancasila", "B. Dekrit Presiden", "C. Doktrin Luar Negeri", "D. Peraturan Daerah"], answer: 0, explanation: "Pancasila adalah pandangan hidup dan dasar filosofis berdirinya NKRI.", point: 10 },
+    { id: 43, materi: "NKRI", level: "sedang", question: "Ancaman terhadap keutuhan NKRI yang datang dari dalam negeri dalam bentuk upaya memisahkan diri disebut...", options: ["A. Invasi", "B. Separatisme", "C. Agresi", "D. Spionase"], answer: 1, explanation: "Separatisme adalah gerakan internal yang ingin memisahkan diri dari NKRI.", point: 20 },
+    { id: 44, materi: "NKRI", level: "HOTS", question: "Berdasarkan Pasal 30 UUD 1945, sistem pertahanan dan keamanan negara kita menggunakan Sishankamrata. Peran siswa dalam sistem ini di lingkungan sekolah adalah...", options: ["A. Membeli senjata untuk berjaga-jaga", "B. Belajar tekun, mematuhi hukum, dan menolak paham radikalisme", "C. Ikut demonstrasi anarkis di jalanan", "D. Mengisolasi diri dari masyarakat"], answer: 1, explanation: "Keikutsertaan siswa dalam pertahanan negara diwujudkan melalui pendidikan kewarganegaraan dan kesadaran hukum.", point: 30 },
+    { id: 45, materi: "NKRI", level: "mudah", question: "Cinta tanah air dan bangsa dinamakan juga dengan sikap...", options: ["A. Nasionalisme", "B. Egoisme", "C. Chauvinisme", "D. Kolonialisme"], answer: 0, explanation: "Nasionalisme adalah paham mencintai tanah air dan bangsa.", point: 10 },
+    { id: 46, materi: "NKRI", level: "sedang", question: "Batas wilayah NKRI dijaga oleh TNI, sedangkan keamanan dan ketertiban masyarakat ditangani oleh...", options: ["A. Satpol PP", "B. POLRI", "C. Hansip", "D. Pramuka"], answer: 1, explanation: "Sesuai UUD 1945, POLRI bertugas menjaga keamanan dan ketertiban masyarakat.", point: 20 },
+    { id: 47, materi: "NKRI", level: "HOTS", question: "Suatu pulau terluar Indonesia diancam diklaim oleh negara tetangga karena kurang perhatian. Tindakan jangka panjang terbaik pemerintah yang selaras dengan nilai Pancasila adalah...", options: ["A. Menjual pulau tersebut", "B. Membangun infrastruktur, pendidikan, dan perekonomian warga di pulau terluar secara adil", "C. Membiarkan saja karena pulau kecil", "D. Memindahkan semua penduduknya ke Jawa"], answer: 1, explanation: "Pembangunan berkeadilan (Sila 5) memperkuat pilar kedaulatan NKRI di wilayah perbatasan.", point: 30 },
+    { id: 48, materi: "NKRI", level: "mudah", question: "Semboyan yang mempertegas bahwa wilayah Indonesia tidak boleh terpecah belah adalah...", options: ["A. NKRI Harga Mati", "B. Tut Wuri Handayani", "C. Habis Gelap Terbitlah Terang", "D. Berdiri Sama Tinggi"], answer: 0, explanation: "NKRI Harga Mati adalah komitmen menjaga keutuhan wilayah Indonesia.", point: 10 },
+    { id: 49, materi: "NKRI", level: "sedang", question: "Wujud persatuan dan kesatuan di lingkungan bangsa Indonesia dapat terwujud apabila...", options: ["A. Pembangunan hanya berpusat di ibu kota saja", "B. Hak dan kewajiban warga negara dilaksanakan secara seimbang dan adil", "C. Kebudayaan daerah dihapuskan", "D. Hanya ada satu partai politik"], answer: 1, explanation: "Keseimbangan hak dan kewajiban menciptakan keadilan yang memperkokoh kesatuan.", point: 20 },
+    { id: 50, materi: "NKRI", level: "HOTS", question: "Seorang pelajar SMP memenangkan olimpiade sains internasional dan Kibaran Bendera Merah Putih berkibar di luar negeri. Hal ini termasuk bentuk...", options: ["A. Kebebasan tanpa batas", "B. Bela negara non-fisik melalui prestasi yang mengharumkan nama NKRI", "C. Pamer keunggulan pribadi", "D. Kewajiban dinas militer"], answer: 1, explanation: "Bela negara era modern diwujudkan melalui prestasi dan mengharumkan nama bangsa di kancah dunia.", point: 30 },
+    // Fillers untuk 20 soal NKRI
+    { id: 51, materi: "NKRI", level: "mudah", question: "Pasal dalam UUD 1945 yang menyatakan bahwa 'Setiap warga negara berhak dan wajib ikut serta dalam upaya pembelaan negara' adalah...", options: ["A. Pasal 27 Ayat 3", "B. Pasal 29 Ayat 2", "C. Pasal 33 Ayat 1", "D. Pasal 34 Ayat 1"], answer: 0, explanation: "Pasal 27 ayat 3 mengatur kewajiban dan hak bela negara bagi seluruh warga.", point: 10 },
+    { id: 52, materi: "NKRI", level: "sedang", question: "Otonomi daerah diberikan oleh Pemerintah Pusat kepada daerah dalam NKRI dengan tujuan...", options: ["A. Agar daerah bisa membuat negara sendiri", "B. Meningkatkan kesejahteraan rakyat dan pelayanan publik secara cepat dan adil", "C. Memperluas perbedaan antar daerah", "D. Menghabiskan anggaran pusat"], answer: 1, explanation: "Otonomi daerah bertujuan mendekatkan pelayanan dan pemerataan pembangunan dalam bingkai NKRI.", point: 20 },
+    { id: 53, materi: "NKRI", level: "HOTS", question: "Mengapa paham Radikalisme dan Intoleransi menjadi ancaman serius bagi keberlangsungan NKRI?", options: ["A. Karena memicu persaingan bisnis", "B. Karena memaksakan kehendak dan merusak fondasi kesatuan Pancasila", "C. Karena membuat siswa malas belajar", "D. Karena menambah biaya operasional sekolah"], answer: 1, explanation: "Paham radikal intoleran merusak konsensus nasional Pancasila dan memecah belah bangsa.", point: 30 },
+    { id: 54, materi: "NKRI", level: "mudah", question: "Lagu kebangsaan Indonesia yang menjadi simbol pemersatu NKRI adalah...", options: ["A. Bagimu Negeri", "B. Indonesia Raya", "C. Garuda Pancasila", "D. Rayuan Pulau Kelapa"], answer: 1, explanation: "Indonesia Raya ciptaan W.R. Supratman adalah lagu kebangsaan resmi NKRI.", point: 10 },
+    { id: 55, materi: "NKRI", level: "sedang", question: "Deklarasi Djuanda 13 Desember 1957 sangat penting bagi keutuhan NKRI karena...", options: ["A. Memaksa negara lain membeli minyak", "B. Menyatukan laut antar-pulau menjadi wilayah teritorial NKRI, bukan laut bebas", "C. Memindahkan ibu kota negara", "D. Menghapus pajak darat"], answer: 1, explanation: "Deklarasi Djuanda menjadikan Indonesia sebagai negara kepulauan yang utuh darat dan lautnya.", point: 20 },
+    { id: 56, materi: "NKRI", level: "HOTS", question: "Siswa sekolah A dan B terlibat salah paham yang berpotensi tawuran. Pengurus OSIS kedua sekolah berinisiatif mengadakan pertandingan olahraga persahabatan. Tindakan OSIS ini adalah...", options: ["A. Pemborosan waktu", "B. Upaya resolusi konflik dan penyemaian jiwa persatuan generasi muda", "C. Pelanggaran aturan disiplin", "D. Trik menghindari pelajaran"], answer: 1, explanation: "Inisiatif damai membangun komunikasi antar pelajar memperkuat jiwa persatuan NKRI.", point: 30 },
+    { id: 57, materi: "NKRI", level: "mudah", question: "Warna Bendera Negara Indonesia adalah...", options: ["A. Merah Putih", "B. Kuning Hijau", "C. Biru Putih", "D. Merah Hitam"], answer: 0, explanation: "Sang Merah Putih adalah bendera resmi NKRI.", point: 10 },
+    { id: 58, materi: "NKRI", level: "sedang", question: "Prinsip Chauvinisme harus dihindari dalam kehidupan berbangsa karena...", options: ["A. Mengagungkan bangsa sendiri secara berlebihan dan merendahkan bangsa lain", "B. Terlalu cinta pada daerah", "C. Mendorong kerja sama antarnegara", "D. Mengabaikan pendidikan"], answer: 0, explanation: "Chauvinisme adalah nasionalisme sempit/sempit yang melanggar nilai kemanusiaan.", point: 20 },
+    { id: 59, materi: "NKRI", level: "HOTS", question: "Ancaman Nir-Militer era globalisasi seperti penyusupan budaya asing yang merusak moral remaja ditangkal melalui penguatan...", options: ["A. Belanja barang impor", "B. Filter mental berupa nilai-nilai Pancasila dan kearifan lokal", "C. Menutup akses internet total", "D. Membeli alutsista militer baru"], answer: 1, explanation: "Ketahanan ideologi Pancasila menjadi benteng utama filter budaya asing negatif.", point: 30 },
+    { id: 60, materi: "NKRI", level: "mudah", question: "Wilayah Indonesia berada di antara dua benua yaitu...", options: ["A. Asia dan Australia", "B. Asia dan Eropa", "C. Afrika dan Amerika", "D. Eropa dan Amerika"], answer: 0, explanation: "Posisi silang strategis NKRI terletak di antara Benua Asia dan Australia.", point: 10 }
+];
+
+/* ==========================================================================
+   GAME ENGINE & STATE MANAGEMENT
+   ========================================================================== */
+let gameState = {
+    mode: 'local', // 'local' or 'room'
+    currentRound: 1, // 1: UUD, 2: Bhinneka, 3: NKRI
+    questionIndexInRound: 0,
+    timer: 15,
+    timerInterval: null,
+    audioEnabled: true,
+    
+    // Players State
+    p1: { name: "Garuda P1", avatar: "🦅", hp: 100, score: 0, correctCount: 0, wrongCount: 0, combo: 0, maxCombo: 0, shield: false, powerups: { freeze: true, double: true, second: true }, usedSecondChance: false },
+    p2: { name: "Nusantara P2", avatar: "🐉", hp: 100, score: 0, correctCount: 0, wrongCount: 0, combo: 0, maxCombo: 0, shield: false, powerups: { freeze: true, double: true, second: true }, usedSecondChance: false },
+
+    currentQuestions: [],
+    p1CurrentQ: null,
+    p2CurrentQ: null,
+    p1Answered: false,
+    p2Answered: false,
+    p1ActiveMultiplier: 1,
+    p2ActiveMultiplier: 1
+};
+
+// Web Audio API Synthesizer (Zero External Assets Needed!)
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+    if (!gameState.audioEnabled) return;
+    try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+            osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        } else if (type === 'wrong') {
+            osc.frequency.setValueAtTime(220, audioCtx.currentTime); // A3
+            osc.frequency.setValueAtTime(110, audioCtx.currentTime + 0.15); // A2
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        } else if (type === 'attack') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+        }
+    } catch (e) { console.log("Audio not allowed yet"); }
+}
+
+function toggleAudio() {
+    gameState.audioEnabled = !gameState.audioEnabled;
+    document.getElementById('audioBtn').innerText = gameState.audioEnabled ? '🔊 Sound ON' : '🔇 Sound OFF';
+}
+
+function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    if (screenId === 'screen-guru') loadGuruData();
+}
+
+function selectAvatar(player, emoji) {
+    const picker = document.getElementById(`p${player}-avatar-picker`);
+    picker.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('selected'));
+    event.target.classList.add('selected');
+    gameState[`p${player}`].avatar = emoji;
+}
+
+function goToSetup(mode) {
+    gameState.mode = mode;
+    document.getElementById('room-code-section').style.display = mode === 'room' ? 'block' : 'none';
+    if(mode === 'room') {
+        const randomCode = 'PKN9-' + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('room-code-display').innerText = randomCode;
+    }
+    showScreen('screen-setup');
+}
+
+function shuffleArray(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+function startBattle() {
+    // Get Names
+    gameState.p1.name = document.getElementById('p1-name-input').value || "Garuda P1";
+    gameState.p2.name = document.getElementById('p2-name-input').value || "Nusantara P2";
+    
+    // Reset Stats
+    ['p1', 'p2'].forEach(p => {
+        gameState[p].hp = 100;
+        gameState[p].score = 0;
+        gameState[p].correctCount = 0;
+        gameState[p].wrongCount = 0;
+        gameState[p].combo = 0;
+        gameState[p].maxCombo = 0;
+        gameState[p].shield = false;
+        gameState[p].powerups = { freeze: true, double: true, second: true };
+    });
+
+    gameState.currentRound = 1;
+    gameState.questionIndexInRound = 0;
+
+    // Filter & Shuffle Questions per Round
+    prepareQuestionsForRound();
+    showScreen('screen-battle');
+    renderQuestionStep();
+}
+
+function prepareQuestionsForRound() {
+    let filterKey = "UUD 1945";
+    let roundTitle = "ROUND 1: PANCASILA & UUD 1945";
+    if (gameState.currentRound === 2) {
+        filterKey = "Bhinneka";
+        roundTitle = "ROUND 2: PANCASILA & BHINNEKA TUNGGAL IKA";
+    } else if (gameState.currentRound === 3) {
+        filterKey = "NKRI";
+        roundTitle = "ROUND 3: PANCASILA & NKRI";
+    }
+
+    document.getElementById('round-indicator').innerHTML = `${roundTitle}`;
+    
+    let pool = QUESTION_BANK.filter(q => q.materi === filterKey);
+    gameState.currentQuestions = shuffleArray(pool).slice(0, 5); // 5 pertanyaan terpilih per ronde
+    gameState.questionIndexInRound = 0;
+}
+
+function renderQuestionStep() {
+    if (gameState.questionIndexInRound >= gameState.currentQuestions.length) {
+        gameState.currentRound++;
+        if (gameState.currentRound > 3 || gameState.p1.hp <= 0 || gameState.p2.hp <= 0) {
+            endGame();
+            return;
+        }
+        prepareQuestionsForRound();
+    }
+
+    // Check KO
+    if (gameState.p1.hp <= 0 || gameState.p2.hp <= 0) {
+        endGame();
+        return;
+    }
+
+    // Update UI Status
+    updatePlayerUI('p1');
+    updatePlayerUI('p2');
+
+    // Pick Question for this Step
+    let rawQ = gameState.currentQuestions[gameState.questionIndexInRound];
+    
+    // Assign independently shuffled options for both P1 and P2
+    gameState.p1CurrentQ = formatShuffledQuestion(rawQ);
+    gameState.p2CurrentQ = formatShuffledQuestion(rawQ);
+
+    gameState.p1Answered = false;
+    gameState.p2Answered = false;
+
+    renderPlayerZone('p1', gameState.p1CurrentQ);
+    renderPlayerZone('p2', gameState.p2CurrentQ);
+
+    // Timer Setup
+    gameState.timer = rawQ.level === 'HOTS' ? 25 : 15;
+    document.getElementById('timer-display').innerText = gameState.timer;
+    
+    clearInterval(gameState.timerInterval);
+    gameState.timerInterval = setInterval(() => {
+        gameState.timer--;
+        document.getElementById('timer-display').innerText = gameState.timer;
+        if (gameState.timer <= 0) {
+            clearInterval(gameState.timerInterval);
+            handleTimeOut();
+        }
+    }, 1000);
+}
+
+function formatShuffledQuestion(q) {
+    let opts = q.options.map((optStr, origIdx) => ({ text: optStr, origIndex: origIdx }));
+    opts = shuffleArray(opts);
+    return {
+        ...q,
+        shuffledOpts: opts
+    };
+}
+
+function updatePlayerUI(pKey) {
+    const p = gameState[pKey];
+    document.getElementById(`${pKey}-display-name`).innerText = `${p.avatar} ${p.name}`;
+    document.getElementById(`${pKey}-display-score`).innerText = `Skor: ${p.score}`;
+    document.getElementById(`${pKey}-hp-bar`).style.width = `${Math.max(0, p.hp)}%`;
+    document.getElementById(`${pKey}-shield-badge`).innerText = p.shield ? `🛡️ SHIELD ON` : `🛡️ OFF`;
+    document.getElementById(`${pKey}-combo-badge`).innerText = `🔥 Combo x${p.combo}`;
+
+    // Update Powerup Buttons
+    document.getElementById(`${pKey}-pu-freeze`).disabled = !p.powerups.freeze;
+    document.getElementById(`${pKey}-pu-double`).disabled = !p.powerups.double;
+    document.getElementById(`${pKey}-pu-second`).disabled = !p.powerups.second;
+}
+
+function renderPlayerZone(pKey, qObj) {
+    document.getElementById(`${pKey}-question-meta`).innerText = `LVL: ${qObj.level.toUpperCase()} | +${qObj.point} PTS`;
+    document.getElementById(`${pKey}-question-text`).innerText = qObj.question;
+
+    const container = document.getElementById(`${pKey}-options-container`);
+    container.innerHTML = '';
+
+    qObj.shuffledOpts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt.text;
+        btn.onclick = () => submitAnswer(pKey, opt.origIndex, btn);
+        container.appendChild(btn);
+    });
+}
+
+function usePowerUp(pNum, type) {
+    const pKey = `p${pNum}`;
+    const p = gameState[pKey];
+    if (!p.powerups[type]) return;
+
+    p.powerups[type] = false;
+    if (type === 'freeze') {
+        gameState.timer += 5;
+        document.getElementById('timer-display').innerText = gameState.timer;
+    } else if (type === 'double') {
+        if (pNum === 1) gameState.p1ActiveMultiplier = 2;
+        if (pNum === 2) gameState.p2ActiveMultiplier = 2;
+    }
+    updatePlayerUI(pKey);
+}
+
+function submitAnswer(pKey, chosenOrigIdx, btnElement) {
+    if (gameState[`${pKey}Answered`]) return;
+    gameState[`${pKey}Answered`] = true;
+
+    const p = gameState[pKey];
+    const opponentKey = pKey === 'p1' ? 'p2' : 'p1';
+    const opponent = gameState[opponentKey];
+    const qObj = gameState[`${pKey}CurrentQ`];
+
+    // Disable all option buttons for this player zone
+    const container = document.getElementById(`${pKey}-options-container`);
+    container.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+    const isCorrect = (chosenOrigIdx === qObj.answer);
+    let multiplier = pKey === 'p1' ? gameState.p1ActiveMultiplier : gameState.p2ActiveMultiplier;
+
+    if (isCorrect) {
+        playSound('correct');
+        btnElement.style.background = "var(--accent-green)";
+        p.correctCount++;
+        p.combo++;
+        if (p.combo > p.maxCombo) p.maxCombo = p.combo;
+
+        // Score calculation
+        let addedScore = qObj.point * multiplier;
+        if (p.combo >= 3) addedScore += 10; // Combo bonus
+        p.score += addedScore;
+
+        // Shield activation on 3 combo
+        if (p.combo >= 3) p.shield = true;
+
+        // Attack opponent
+        let damage = qObj.level === 'HOTS' ? 25 : 15;
+        if (opponent.shield) {
+            opponent.shield = false; // Shield absorbs attack
+        } else {
+            playSound('attack');
+            opponent.hp -= damage;
+        }
+
+        triggerEducationalFeedback(p.name, true, qObj.explanation, `${p.name} menjawab BENAR! Menyerang ${opponent.name} (-${damage} HP)`);
+    } else {
+        // Handle Second Chance Power-up
+        if (p.usedSecondChance) {
+            p.usedSecondChance = false;
+        } else {
+            p.combo = 0;
+        }
+
+        playSound('wrong');
+        btnElement.style.background = "var(--primary-red)";
+        p.wrongCount++;
+
+        triggerEducationalFeedback(p.name, false, qObj.explanation, `${p.name} menjawab BELUM TEPAT.`);
+    }
+
+    // Reset multiplier
+    if (pKey === 'p1') gameState.p1ActiveMultiplier = 1;
+    if (pKey === 'p2') gameState.p2ActiveMultiplier = 1;
+
+    updatePlayerUI('p1');
+    updatePlayerUI('p2');
+}
+
+function handleTimeOut() {
+    playSound('wrong');
+    ['p1', 'p2'].forEach(pKey => {
+        if (!gameState[`${pKey}Answered`]) {
+            gameState[pKey].wrongCount++;
+            gameState[pKey].combo = 0;
+            const container = document.getElementById(`${pKey}-options-container`);
+            container.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+        }
+    });
+    
+    let rawQ = gameState.currentQuestions[gameState.questionIndexInRound];
+    triggerEducationalFeedback("Sistem", false, rawQ.explanation, "⏱️ WAKTU HABIS! Tidak ada poin tambahan.");
+}
+
+function triggerEducationalFeedback(playerName, isCorrect, explanationText, actionText) {
+    clearInterval(gameState.timerInterval);
+    const fb = document.getElementById('feedback-overlay');
+    document.getElementById('fb-title').innerText = isCorrect ? "🎉 JAWABAN BENAR!" : "❌ BELUM TEPAT";
+    document.getElementById('fb-title').style.color = isCorrect ? "var(--accent-green)" : "var(--primary-red)";
+    document.getElementById('fb-player').innerText = actionText;
+    document.getElementById('fb-explanation').innerText = explanationText;
+    fb.classList.add('active');
+}
+
+function nextQuestion() {
+    document.getElementById('feedback-overlay').classList.remove('active');
+    gameState.questionIndexInRound++;
+    renderQuestionStep();
+}
+
+function endGame() {
+    clearInterval(gameState.timerInterval);
+    
+    // Calculate Winner
+    let p1 = gameState.p1;
+    let p2 = gameState.p2;
+    let winnerText = "PERTANDINGAN SERI!";
+    
+    if (p1.hp > p2.hp) winnerText = `SELAMAT ${p1.name.toUpperCase()} MENANG! 🏆`;
+    else if (p2.hp > p1.hp) winnerText = `SELAMAT ${p2.name.toUpperCase()} MENANG! 🏆`;
+    else {
+        if (p1.score > p2.score) winnerText = `SELAMAT ${p1.name.toUpperCase()} MENANG! 🏆`;
+        else if (p2.score > p1.score) winnerText = `SELAMAT ${p2.name.toUpperCase()} MENANG! 🏆`;
+    }
+
+    document.getElementById('winner-announcement').innerText = winnerText;
+    
+    // Fill Result Screen Stats
+    document.getElementById('res-p1-name').innerText = `${p1.avatar} ${p1.name}`;
+    document.getElementById('res-p1-score').innerText = `${p1.score} Pts`;
+    document.getElementById('res-p1-stats').innerHTML = `Benar: ${p1.correctCount} | Salah: ${p1.wrongCount}<br>Max Combo: ${p1.maxCombo}🔥`;
+
+    document.getElementById('res-p2-name').innerText = `${p2.avatar} ${p2.name}`;
+    document.getElementById('res-p2-score').innerText = `${p2.score} Pts`;
+    document.getElementById('res-p2-stats').innerHTML = `Benar: ${p2.correctCount} | Salah: ${p2.wrongCount}<br>Max Combo: ${p2.maxCombo}🔥`;
+
+    // Educational Mastery Evaluation
+    let totalQ = (p1.correctCount + p1.wrongCount + p2.correctCount + p2.wrongCount) || 1;
+    let totalCorrect = p1.correctCount + p2.correctCount;
+    let pct = Math.round((totalCorrect / totalQ) * 100);
+
+    document.getElementById('eval-score-pct').innerText = `${pct}%`;
+    let cat = "Perlu Belajar Lagi";
+    if (pct >= 90) cat = "Sangat Menguasai 🌟";
+    else if (pct >= 80) cat = "Menguasai 👍";
+    else if (pct >= 70) cat = "Cukup Menguasai 👌";
+
+    document.getElementById('eval-category').innerText = cat;
+
+    // Save Result to LocalStorage for Guru Mode
+    saveMatchData({
+        date: new Date().toLocaleString('id-ID'),
+        p1Name: p1.name,
+        p2Name: p2.name,
+        winner: winnerText.replace("SELAMAT ", "").replace(" MENANG! 🏆", ""),
+        avgScore: Math.round((p1.score + p2.score) / 2)
+    });
+
+    showScreen('screen-result');
+}
+
+function saveMatchData(data) {
+    let history = JSON.parse(localStorage.getItem('pancasila_battle_history') || '[]');
+    history.unshift(data);
+    localStorage.setItem('pancasila_battle_history', JSON.stringify(history));
+}
+
+function loadGuruData() {
+    let history = JSON.parse(localStorage.getItem('pancasila_battle_history') || '[]');
+    const tbody = document.getElementById('guru-table-body');
+    if (history.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Belum ada riwayat pertandingan.</td></tr>`;
+        return;
+    }
+    tbody.innerHTML = '';
+    history.forEach(h => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${h.date}</td>
+            <td>${h.p1Name}</td>
+            <td>${h.p2Name}</td>
+            <td style="color:var(--accent-yellow); font-weight:bold;">${h.winner}</td>
+            <td>${h.avgScore} Pts</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function exportCSV() {
+    let history = JSON.parse(localStorage.getItem('pancasila_battle_history') || '[]');
+    if(history.length === 0) { alert("Tidak ada data untuk diunduh!"); return; }
+    
+    let csvContent = "data:text/csv;charset=utf-8,Waktu,Player 1,Player 2,Pemenang,Rata-rata Skor\n";
+    history.forEach(h => {
+        csvContent += `"${h.date}","${h.p1Name}","${h.p2Name}","${h.winner}",${h.avgScore}\n`;
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "pancasila_battle_guru_report.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+</script>
+</body>
+</html>
